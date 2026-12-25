@@ -1,0 +1,4 @@
+#!/bin/bash
+# Installed as Xephyr/ssh/xauth in the CLI tests: records that it was started.
+: >"$STUB_DIR/started.${0##*/}"
+exit 99
