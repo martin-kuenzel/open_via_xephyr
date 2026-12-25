@@ -1,0 +1,5 @@
+#!/bin/bash
+# Installed under the name of a real tool: logs its argv, then becomes the tool.
+name=${0##*/}
+{ printf '%q ' "$name" "$@"; echo; } >>"$STUB_DIR/argv.log"
+exec -a "$name" "$(PATH=$REAL_PATH type -P "$name")" "$@"

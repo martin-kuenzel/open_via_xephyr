@@ -1,0 +1,19 @@
+#!/bin/bash
+# Fake ssh. Records argv (NUL separated) and environment in $STUB_DIR, then
+#   SSH_STUB_MODE=exit   exits with $SSH_STUB_STATUS (default 0)
+#   SSH_STUB_MODE=stdin  copies stdin to stdout, then the same
+#   SSH_STUB_MODE=hold   stays until $STUB_DIR/release exists or, like the real
+#                        ssh with an X client, until the X server is gone
+printf '%s\0' "$@" >"$STUB_DIR/ssh.argv"
+printf '%s\n' "${DISPLAY-}" >"$STUB_DIR/ssh.display"
+printf '%s\n' "${XAUTHORITY-}" >"$STUB_DIR/ssh.xauthority"
+: >"$STUB_DIR/ssh.ready"
+case ${SSH_STUB_MODE:-exit} in
+    stdin) cat ;;
+    hold)
+        while [[ ! -e $STUB_DIR/release && -S /tmp/.X11-unix/X${DISPLAY#:} ]]; do
+            sleep 0.05
+        done
+        ;;
+esac
+exit "${SSH_STUB_STATUS:-0}"

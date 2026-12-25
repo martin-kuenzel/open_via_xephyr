@@ -1,0 +1,4 @@
+#!/bin/bash
+# Fake Xephyr that never reports a display number.
+echo "stub-xephyr-is-stuck" >&2
+while :; do sleep 0.1; done

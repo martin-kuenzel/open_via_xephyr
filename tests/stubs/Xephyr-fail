@@ -1,0 +1,4 @@
+#!/bin/bash
+# Fake Xephyr that dies at startup.
+echo "stub-xephyr-says-no" >&2
+exit 1
