@@ -1,0 +1,171 @@
+.TH XEPH_OPEN 1 2026-12-25 "xeph_open.sh 1.0.0" "User Commands"
+.SH NAME
+xeph_open.sh \- run a remote X program over ssh in a nested Xephyr window
+.SH SYNOPSIS
+.B xeph_open.sh
+.RI [ options ]
+.SH DESCRIPTION
+.B xeph_open.sh
+starts a nested X server
+.RB ( Xephyr )
+on a free display and runs a program on a remote host through
+.BR ssh (1)
+with X11 forwarding, so that the program appears inside the Xephyr window
+and does not connect to the main X display.
+.PP
+The script stays in the foreground until ssh ends, then stops Xephyr and
+removes its temporary files.
+Closing the Xephyr window ends the session too.
+.PP
+The remote host needs an SSH server that allows X11 forwarding,
+.BR xauth (1)
+and the program to run.
+.SH OPTIONS
+Long options also accept
+.BI \-\-option= value\fR.
+Positional arguments are an error.
+.TP
+.BR \-u ", " \-\-user " \fIUSER\fR"
+SSH user.
+By default no user is passed, so the ssh configuration applies.
+.TP
+.BR \-H ", " \-\-host " \fIHOST\fR"
+SSH host.
+The default is
+.BR localhost .
+.TP
+.BI \-h " HOST"
+Old spelling of
+.BR \-\-host .
+As the last argument, or followed by an argument that starts with
+.RB \(dq \- \(dq,
+.B \-h
+shows the help.
+.TP
+.BR \-m ", " \-\-command " \fICMD\fR"
+X program to run, passed as one string to the remote shell.
+The default is
+.BR xterm .
+.TP
+.BR \-s ", " \-\-screen " \fIW\fBx\fIH\fR"
+Window size in pixels.
+The default is
+.BR 1200x600 .
+.TP
+.BR \-p ", " \-\-port " \fIPORT\fR"
+SSH port, 1 to 65535.
+By default no port is passed, so the ssh configuration applies.
+.TP
+.BR \-o ", " \-\-ssh\-option " \fIOPT\fR"
+Extra option for
+.BR "ssh \-o" ,
+see
+.BR ssh_config (5).
+Can be repeated.
+.TP
+.BR \-Y ", " \-\-trusted
+Use trusted X11 forwarding
+.RB ( "ssh \-Y" )
+instead of
+.BR "ssh \-X" .
+.TP
+.BR \-n ", " \-\-dry\-run
+Print the Xephyr and ssh command lines and exit.
+Nothing is started.
+.TP
+.B \-\-help
+Show the help and exit.
+.TP
+.B \-\-version
+Show the version and exit.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 2
+Wrong usage or invalid value.
+.TP
+.B 3
+Xephyr, xauth or ssh is missing, or
+.B DISPLAY
+is not set.
+.TP
+.B 4
+Xephyr did not start.
+Its log is printed on standard error.
+.TP
+.I other
+The exit status of ssh: that of the remote command, or 255 if an ssh error
+occurred.
+.PP
+A remote command can itself return 2, 3 or 4.
+The script's own errors start with
+.RB \(dq "xeph_open.sh: " \(dq
+on standard error.
+.SH ENVIRONMENT
+.TP
+.B DISPLAY
+The X display on which the Xephyr window opens.
+.SH SECURITY
+Xephyr is protected by a random cookie and does not listen on TCP.
+The cookie is stored in a private temporary directory, readable only by the
+calling user and root.
+.PP
+X11 forwarding lets root on the remote host reach the forwarded display.
+Here this is the nested display, separate from the main desktop.
+Xephyr is not a sandbox, though.
+.PP
+In OpenSSH's own default configuration,
+.B "ssh \-X"
+is untrusted: the X server restricts remote programs, and new X connections
+are refused after 20 minutes
+.RB ( ForwardX11Timeout ).
+.B \-Y
+lifts these restrictions.
+On Debian and Ubuntu,
+.B ForwardX11Trusted
+defaults to
+.BR yes ,
+which makes
+.B \-X
+behave like
+.BR \-Y .
+Add
+.B "\-o ForwardX11Trusted=no"
+and do not use
+.B \-Y
+to get untrusted forwarding there.
+.SH NOTES
+On a Wayland desktop, Xephyr needs XWayland.
+There is no reconnect: if the connection drops, the remote programs lose their
+display.
+.SH EXAMPLES
+Run xterm on a remote host:
+.PP
+.RS 4
+.EX
+xeph_open.sh \-H server.example.org
+.EE
+.RE
+.PP
+Run a desktop session as another user in a larger window:
+.PP
+.RS 4
+.EX
+xeph_open.sh \-u alice \-H server.example.org \-s 1600x900 \-Y \-m startxfce4
+.EE
+.RE
+.PP
+Show the commands without running them:
+.PP
+.RS 4
+.EX
+xeph_open.sh \-H server.example.org \-n
+.EE
+.RE
+.SH SEE ALSO
+.BR ssh (1),
+.BR ssh_config (5),
+.BR xauth (1),
+.BR Xephyr (1)
