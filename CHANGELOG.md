@@ -31,6 +31,8 @@ from the changes marked **Breaking**.
   errors (exit code 2). They used to be ignored or passed on
   unchecked.
   *Migration:* remove them from your calls.
+- **Breaking:** short options need a space before their value.
+  *Migration:* write `-u alice` instead of `-ualice`.
 - bash 4.4 or newer and xauth are required.
 
 ### Added
